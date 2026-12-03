@@ -1,0 +1,640 @@
+      [ESP    1.50 s] 
+=== ESP32 Modbus TCP szerver + hajtas v1.2g ===
+      [ESP    1.50 s] Modbus szerver figyel a 502-es porton
+
+=== T1  Indulas: a PLC csatlakozik, ENABLE = 0, regi sorszammal (SEQ = 57)   (t = 1.50 s) ===
+I2C: TCA9548A OK, jeladok J1:1 J2:1 J3:1
+Modbus kliens csatlakozott:       [ESP    1.50 s] 192.168.0.1
+      [ESP    1.50 s] keret/s:0 CMD:0000 SEQ:0/0 cel:[0 0 0] akt:[0 0 0] ST:0000 ERR:0/0 BE:0F I:[0 0 0]mA VM:0 T:[-32768 -32768 -32768] utem:0 us
+      [ESP    1.50 s]     jel: J1 io:0 ugr:0 AGC:0 NINCS-MAGNES | J2 io:0 ugr:0 AGC:0 NINCS-MAGNES | J3 io:0 ugr:0 AGC:0 NINCS-MAGNES | jeladok:0 us
+  [ OK ]  nincs READY, nincs hiba, a vegfokok tiltva
+  [ OK ]  a regi sorszamot csak atvette (ACK = 57), nem hajtotta vegre
+  [ OK ]  firmware-verzio regiszter = 120
+
+=== T2  ENABLE = 1: vegfokok be, a mert helyzet tartasa   (t = 1.80 s) ===
+  J1 TMC2209: beallitva
+  J2 TMC2209: beallitva
+  J3 TMC2209: beallitva
+Vegfokok BE - a mert helyzet tartasa
+  [ OK ]  READY, vegfokok engedelyezve, nem mozog
+  [ OK ]  bekapcsolaskor egyetlen lepes sem ment ki
+  [ OK ]  TMC2209 beallitva (J2: IRUN 30, IHOLD 23)
+
+=== T3  Mozgasparancs referencia nelkul -> 3-as hiba   (t = 2.40 s) ===
+HIBA 3: nincs referencia
+      [ESP    2.50 s] keret/s:81 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 0 0] ST:0018 ERR:3/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:0 us
+      [ESP    2.50 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:0 NINCS-MAGNES | jeladok:0 us
+  [ OK ]  FAULT, hibakod 3 (3 = nincs referencia)
+  [ OK ]  DRIVE_FAULT kimenet: hiba (0 V a PLC fele)
+Hiba nyugtazva (RESET), volt: 3
+  [ OK ]  RESET utan nincs hiba, DRIVE_FAULT rendben
+
+=== T4  Referenciafelvetel (HOME): J2 -> J3 -> J1, elso alkalommal 2 menet   (t = 2.63 s) ===
+Referencia J2 (2 menet)
+  [ OK ]  HOMING bit beallt
+      [ESP    3.50 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 405 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:45728 us
+      [ESP    3.50 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP    4.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 909 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP    4.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP    5.51 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 1406 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP    5.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP    6.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 1906 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP    6.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP    7.51 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 2408 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP    7.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP    8.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 2907 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP    8.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP    9.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 3407 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP    9.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   10.51 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 3909 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   10.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   11.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 4391 0] ST:0053 ERR:0/0 BE:0D I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   11.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   12.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 4199 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   12.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   13.51 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 4191 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   13.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   14.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 4242 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   14.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   15.51 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 4292 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   15.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   16.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 4343 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   16.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   17.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11380 0] ST:0053 ERR:0/0 BE:0D I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   17.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   18.51 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10878 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   18.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   19.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11155 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   19.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   20.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11305 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   20.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   21.51 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11165 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   21.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   22.51 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11216 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   22.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   23.51 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11268 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   23.51 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   24.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11315 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   24.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   25.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11366 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   25.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  J2: elteres az elso menettol +0.000 fok
+      [ESP   26.52 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 11141 0] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   26.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  J2 kesz: 108.03 fok
+Referencia J3 (2 menet)
+      [ESP   27.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -89] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   27.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   28.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -589] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   28.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   29.52 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -1086] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   29.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   30.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -1590] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   30.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   31.52 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -1695] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   31.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   32.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -1570] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   32.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   33.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -1620] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   33.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   34.52 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -1671] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   34.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   35.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -1722] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   35.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   36.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 -1770] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   36.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   37.52 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 988] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   37.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   38.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 744] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   38.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   39.52 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 939] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   39.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   40.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 900] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   40.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   41.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 850] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   41.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   42.52 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 799] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   42.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   43.52 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 751] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   43.52 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  J3: elteres az elso menettol +0.000 fok
+      [ESP   44.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[0 10803 815] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   44.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  J3 kesz: 10.06 fok
+Referencia J1 (2 menet)
+      [ESP   45.53 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-229 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   45.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   46.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-731 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   46.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   47.53 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-1230 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   47.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   48.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-1732 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   48.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   49.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-2230 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   49.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   50.53 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-2733 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   50.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   51.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-3231 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   51.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   52.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-3731 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   52.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   53.53 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-4233 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   53.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   54.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-4732 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   54.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   55.53 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-5234 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   55.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   56.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-5734 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   56.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   57.53 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-6231 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   57.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   58.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-6735 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   58.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   59.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-7233 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   59.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   60.53 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-7734 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   60.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   61.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-8234 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   61.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   62.53 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-8734 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   62.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   63.53 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-9235 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   63.53 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   64.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-9735 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   64.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   65.54 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10233 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   65.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   66.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10736 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   66.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   67.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-11234 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   67.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   68.54 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-11736 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   68.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   69.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-12236 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   69.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   70.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-12427 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   70.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   71.54 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-12273 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   71.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   72.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-12324 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   72.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   73.54 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-12372 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   73.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   74.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-12423 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   74.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   75.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-12475 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   75.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   76.54 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10283 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   76.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   77.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-9805 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   77.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   78.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10251 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   78.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   79.54 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10413 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   79.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   80.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10275 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   80.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   81.54 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10324 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   81.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   82.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10376 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   82.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   83.54 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10423 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   83.54 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   84.55 s] keret/s:84 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10474 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   84.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  J1: elteres az elso menettol +0.000 fok
+      [ESP   85.55 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-10253 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   85.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  J1 kesz: -98.05 fok
+Referenciafelvetel KESZ
+      [ESP   86.55 s] keret/s:83 CMD:0001 SEQ:58/58 cel:[0 9000 3000] akt:[-9805 10803 1006] ST:0035 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   86.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  fizikai szogek: J1 -98.06  J2 108.05  J3 10.03 | jelentett: -98.05 108.03 10.06 | ST 0035 ERR 0/0
+  [ OK ]  HOMED, hiba nelkul
+  [ OK ]  a robot fizikailag a parkolasi helyzetben (-98 / 108 / 10,1 fok, +/-0,15)
+  [ OK ]  a jelentett szog = a fizikai szog (+/-0,1 fok)
+  [ OK ]  IN_POS a referencia utan
+  [ OK ]  nem volt utkozes (konyokszog)
+
+=== T5  Mozgas (0 / 60 / 40 fok), 100 %: egyszerre erkezes, nyugta   (t = 86.56 s) ===
+      [ESP   87.55 s] keret/s:84 CMD:0001 SEQ:59/59 cel:[0 6000 4000] akt:[-7371 9610 1751] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   87.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   88.55 s] keret/s:83 CMD:0001 SEQ:59/59 cel:[0 6000 4000] akt:[-4365 8139 2667] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   88.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   89.55 s] keret/s:84 CMD:0001 SEQ:59/59 cel:[0 6000 4000] akt:[-1367 6672 3584] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   89.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  fizikai szogek: J1 0.00  J2 59.96  J3 39.99 | jelentett: 0.03 59.96 40.02 | ST 0035 ERR 0/0
+  [ OK ]  az elso nyugtazott allapot: MOVING = 1, IN_POS = 0 (ST 0033)
+  [ OK ]  celban (+/-0,12 fok)
+  erkezes: J1 3.54 s, J2 3.52 s, J3 3.50 s (ut: 99 / 49 / 30,9 fok)
+  [ OK ]  a harom tengely 0,25 s-on belul egyszerre erkezett
+  [ OK ]  lepesvesztes: 0
+
+=== T6  Ugyanez visszafele 50 %-on: kb. ketszer annyi ido   (t = 90.28 s) ===
+      [ESP   90.55 s] keret/s:83 CMD:0001 SEQ:60/60 cel:[-9900 10900 910] akt:[-255 6124 3921] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   90.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   91.55 s] keret/s:84 CMD:0001 SEQ:60/60 cel:[-9900 10900 910] akt:[-1754 6865 3453] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   91.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   92.55 s] keret/s:83 CMD:0001 SEQ:60/60 cel:[-9900 10900 910] akt:[-3255 7612 2983] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   92.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   93.55 s] keret/s:83 CMD:0001 SEQ:60/60 cel:[-9900 10900 910] akt:[-4755 8352 2515] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   93.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   94.55 s] keret/s:84 CMD:0001 SEQ:60/60 cel:[-9900 10900 910] akt:[-6258 9095 2045] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   94.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   95.55 s] keret/s:83 CMD:0001 SEQ:60/60 cel:[-9900 10900 910] akt:[-7757 9838 1579] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   95.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP   96.55 s] keret/s:83 CMD:0001 SEQ:60/60 cel:[-9900 10900 910] akt:[-9260 10582 1111] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   96.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  100 %: 3.54 s, 50 %: 6.89 s
+  [ OK ]  50 %-on 1,6-2,3-szoros ido, celban
+
+=== T7  Tartomanyon kivuli cel -> 2-es hiba, a robot nem mozdul   (t = 97.17 s) ===
+HIBA 2: celszog a tartomanyon kivul
+  [ OK ]  theta3 = 130 fok elutasitva (ERR 2)
+Hiba nyugtazva (RESET), volt: 2
+HIBA 2: celszog a tartomanyon kivul
+  [ OK ]  theta2 + theta3 = 30 fok (konyokszog) elutasitva (ERR 2)
+Hiba nyugtazva (RESET), volt: 2
+      [ESP   97.55 s] keret/s:84 CMD:0009 SEQ:62/62 cel:[0 2000 1000] akt:[-9904 10902 908] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   97.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+
+=== T8  Kommunikacio megszakad mozgas kozben -> 1-es hiba, fekezes, a vegfokok TARTANAK   (t = 97.61 s) ===
+  [ OK ]  mozgas kozben
+      [ESP   98.55 s] keret/s:72 CMD:0001 SEQ:63/63 cel:[5000 6000 4000] akt:[-7561 10132 1393] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP   98.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+HIBA 1: PLC-kommunikacio idotullepes
+      [ESP   99.55 s] keret/s:0 CMD:0001 SEQ:63/63 cel:[5000 6000 4000] akt:[-4660 9235 1950] ST:002A ERR:1/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP   99.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  a robot megallt (nincs tobb lepes)
+  [ OK ]  a vegfokok engedelyezve maradtak (tart), DRIVE_FAULT = hiba
+Modbus kliens csatlakozott:       [ESP  100.41 s] 192.168.0.1
+      [ESP  100.55 s] keret/s:12 CMD:0001 SEQ:63/63 cel:[5000 6000 4000] akt:[-4531 9235 1950] ST:0038 ERR:1/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  100.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  ujracsatlakozas utan: FAULT, hibakod 1
+Hiba nyugtazva (RESET), volt: 1
+  [ OK ]  RESET utan READY, all, a referencia megmaradt
+      [ESP  101.55 s] keret/s:83 CMD:0001 SEQ:64/64 cel:[0 6000 4000] akt:[-3485 8487 2422] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  101.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  102.55 s] keret/s:84 CMD:0001 SEQ:64/64 cel:[0 6000 4000] akt:[-478 6340 3783] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  102.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  uj parancs rendben vegrehajtva
+
+=== T9  Veszleallitas (SAFETY_OK megszunik) mozgas kozben -> 10-es hiba, fekezes, vegfokok KI   (t = 103.00 s) ===
+      [ESP  103.55 s] keret/s:83 CMD:0001 SEQ:65/65 cel:[6000 6000 4000] akt:[1147 5996 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  103.55 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+HIBA 10: SAFETY_OK megszunt
+Vegfokok KI
+      [ESP  104.56 s] keret/s:83 CMD:0001 SEQ:65/65 cel:[6000 6000 4000] akt:[1605 5996 4002] ST:0038 ERR:10/0 BE:07 I:[490 730 730]mA VM:0 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  104.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  FAULT 10, a vegfokok tiltva
+Hiba nyugtazva (RESET), volt: 10
+  J1 TMC2209: beallitva
+  J2 TMC2209: beallitva
+  J3 TMC2209: beallitva
+Vegfokok BE - a mert helyzet tartasa
+      [ESP  105.56 s] keret/s:81 CMD:0001 SEQ:65/65 cel:[6000 6000 4000] akt:[1605 5996 4002] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  105.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  VM vissza + RESET: READY, a referencia megmaradt (a jeladok vegig mertek)
+  [ OK ]  a TMC2209-ek ujra be lettek allitva
+  [ OK ]  a regi cel fele NEM indult el (a mert helyzetet tartja: 16.03 fok)
+      [ESP  106.56 s] keret/s:83 CMD:0001 SEQ:66/66 cel:[0 6000 4000] akt:[855 5996 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:45994 us
+      [ESP  106.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  uj parancsra celba er
+
+=== T10 Akadaly a J1 utjaban 30 foknal -> 6-os hiba (lepesvesztes)   (t = 107.09 s) ===
+      [ESP  107.56 s] keret/s:83 CMD:0001 SEQ:67/67 cel:[6000 6000 4000] akt:[872 5996 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  107.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  108.56 s] keret/s:84 CMD:0001 SEQ:67/67 cel:[6000 6000 4000] akt:[3004 5996 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  108.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+HIBA 6 (J1): elakadas / lepesvesztes
+  fizikai szogek: J1 30.01  J2 59.96  J3 39.99 | jelentett: 30.04 59.96 40.02 | ST 0038 ERR 6/1
+  [ OK ]  FAULT 6 a J1 tengelyen
+  [ OK ]  a jelentett szog tovabbra is a valodi (30.04 fok)
+Hiba nyugtazva (RESET), volt: 6
+      [ESP  109.56 s] keret/s:83 CMD:0001 SEQ:68/68 cel:[0 6000 4000] akt:[2601 5996 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  109.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  110.56 s] keret/s:84 CMD:0001 SEQ:68/68 cel:[0 6000 4000] akt:[-4 5996 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  110.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  akadaly el, RESET, uj parancs: celban (referencia nem kellett)
+
+=== T11 Vegallaskapcsolo jelez mozgas kozben (LIM2 vezetek szakad) -> 4-es hiba   (t = 110.67 s) ===
+HIBA 4 (J2): vegallaskapcsolo
+  [ OK ]  FAULT 4 a J2 tengelyen, megallt
+Hiba nyugtazva (RESET), volt: 4
+      [ESP  111.56 s] keret/s:83 CMD:0001 SEQ:70/70 cel:[0 6000 4000] akt:[-4 6583 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  111.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:0 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  javitas + RESET utan mukodik
+
+=== T12 Jeladohiba (J3 I2C megszakad) -> 8-as hiba; visszateres utan a referencia megmarad   (t = 112.01 s) ===
+  J3 jelado: 5 egymas utani I2C-hiba (kabel / csatlakozo?)
+HIBA 8 (J3): jeladohiba
+  [ OK ]  FAULT 8 a J3 tengelyen
+Hiba nyugtazva (RESET), volt: 8
+  [ OK ]  rovid (0,1 s) kieses utan RESET: nincs hiba, HOMED megmaradt
+
+=== T13 A kart kezzel elnyomjak tartas kozben (J2, 1 fok) -> a szabalyozo visszaviszi   (t = 112.34 s) ===
+      [ESP  112.56 s] keret/s:83 CMD:0001 SEQ:70/70 cel:[0 6000 4000] akt:[-4 5986 4002] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  112.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  113.56 s] keret/s:84 CMD:0001 SEQ:70/70 cel:[0 6000 4000] akt:[-4 5994 4002] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  113.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  fizikai szogek: J1 -0.07  J2 59.94  J3 39.99 | jelentett: -0.04 59.94 40.02 | ST 0031 ERR 0/0
+  [ OK ]  J2 ujra 60 fokon (59.94)
+
+=== T13b Egy tengely, 10 fok, 17 % (5,1 fok/s): osszevetes a roboton mert ugrasvalasszal (5 fok/s: 2,02-2,05 s)   (t = 113.84 s) ===
+      [ESP  114.56 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[339 5996 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  114.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  115.56 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[849 5996 4002] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  115.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  a 0,1 fokos savba eres: 2.025 s; tullendules: -0.062 fok
+  [ OK ]  beallas 1,90-2,10 s kozott, tullendules nelkul
+
+=== T14 Ismetelt HOME (mar van referencia): 1 menet, a szogek nem ugranak   (t = 115.97 s) ===
+      [ESP  116.56 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 6512 3681] ST:0073 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  116.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  117.56 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 7513 3056] ST:0073 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  117.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  118.56 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 8514 2434] ST:0073 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  118.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  119.56 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 9516 1810] ST:0073 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  119.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  120.56 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10513 1186] ST:0073 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  120.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+Referencia J2 (1 menet)
+      [ESP  121.56 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 11080 1010] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  121.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  122.56 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 11335 1010] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  122.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  123.56 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 11159 1010] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  123.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  124.56 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 11208 1010] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  124.56 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  125.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 11260 1010] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  125.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  126.57 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 11307 1010] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  126.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  127.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 11358 1010] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  127.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  128.57 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 11218 1010] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  128.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  J2 kesz: 108.03 fok
+Referencia J3 (1 menet)
+      [ESP  129.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10803 994] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  129.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  130.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10803 777] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  130.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  131.57 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10803 941] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  131.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  132.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10803 890] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  132.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  133.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10803 840] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  133.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  134.57 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10803 789] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  134.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  135.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10803 742] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  135.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  136.57 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[997 10803 911] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  136.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  J3 kesz: 10.06 fok
+Referencia J1 (1 menet)
+      [ESP  137.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[667 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  137.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  138.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[169 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  138.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  139.57 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-334 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  139.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  140.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-832 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  140.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  141.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-1332 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  141.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  142.57 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-1833 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  142.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  143.57 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-2333 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  143.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  144.57 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-2835 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  144.57 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  145.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-3334 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  145.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  146.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-3832 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  146.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  147.58 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-4336 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  147.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  148.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-4834 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  148.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  149.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-5335 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  149.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  150.58 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-5835 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  150.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  151.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-6335 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  151.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  152.58 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-6836 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  152.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  153.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-7336 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  153.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  154.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-7838 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  154.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  155.58 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-8337 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  155.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  156.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-8835 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  156.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  157.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-9337 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  157.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  158.58 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-9836 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  158.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  159.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-10338 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  159.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  160.58 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-10380 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  160.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  161.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-10283 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  161.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  162.58 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-10332 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  162.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  163.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-10383 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  163.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  164.58 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-10433 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  164.58 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  165.59 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-10482 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  165.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  166.59 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[1000 6000 4000] akt:[-10168 10803 1006] ST:0053 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  166.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  J1 kesz: -98.05 fok
+Referenciafelvetel KESZ
+  fizikai szogek: J1 -98.06  J2 108.05  J3 10.03 | jelentett: -98.05 108.03 10.06 | ST 0035 ERR 0/0
+  [ OK ]  kesz, parkolasi helyzetben
+
+=== T15 ENABLE = 0 -> megallas, vegfokok KI; ENABLE = 1 -> ujra tart, referencia megmarad   (t = 167.42 s) ===
+Vegfokok KI
+      [ESP  167.59 s] keret/s:83 CMD:0000 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0030 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  167.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  vegfokok tiltva, nincs hiba
+  J1 TMC2209: beallitva
+  J2 TMC2209: beallitva
+  J3 TMC2209: beallitva
+Vegfokok BE - a mert helyzet tartasa
+  [ OK ]  ujra READY es HOMED
+
+=== T17 v1.2d: VM-stabilitas; a nem valaszolo J2 vegfok helyreallitasa (2026-11-16-i hiba)   (t = 168.32 s) ===
+HIBA 10: SAFETY_OK megszunt
+Vegfokok KI
+      [ESP  168.59 s] keret/s:81 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0038 ERR:10/0 BE:07 I:[490 722 722]mA VM:0 T:[-32768 -32768 -32768] utem:45994 us
+      [ESP  168.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  veszleallitas: FAULT 10, vegfokok KI
+Hiba nyugtazva (RESET), volt: 10
+      [ESP  169.59 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0030 ERR:0/0 BE:0F I:[482 730 730]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  169.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  VM + azonnali RESET: a vegfokok meg NEM kapcsolnak be (VM 0,5 s-ig stabil kell)
+  J1 TMC2209: beallitva
+  J2 TMC2209: beallitva
+  J3 TMC2209: beallitva
+Vegfokok BE - a mert helyzet tartasa
+      [ESP  170.59 s] keret/s:80 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  170.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  kb. 0,5 s mulva bekapcsolnak, a referencia megmaradt
+HIBA 10: SAFETY_OK megszunt
+Vegfokok KI
+      [ESP  171.59 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0038 ERR:10/0 BE:07 I:[490 730 730]mA VM:0 T:[-32768 -32768 -32768] utem:45994 us
+      [ESP  171.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  172.59 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0038 ERR:10/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  172.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+Hiba nyugtazva (RESET), volt: 10
+  J1 TMC2209: beallitva
+  J2 TMC2209 (cim 1): nem valaszol (IOIN) - VM? modul? UART?
+  TMC-helyreallitas 1. lepes (ujra 100 ms mulva)...
+  J1 TMC2209: beallitva
+  J2 TMC2209 (cim 1): nem valaszol (IOIN) - VM? modul? UART?
+  TMC-helyreallitas 2. lepes (UART ujrainditas)...
+  J1 TMC2209: beallitva
+  J2 TMC2209: beallitva
+  J3 TMC2209: beallitva
+  J2 TMC2209: a 2. lepes utan ujra valaszol (ezt a lepest jegyezd fel!)
+Vegfokok BE - a mert helyzet tartasa
+      [ESP  173.59 s] keret/s:75 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:65535 us
+      [ESP  173.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  174.59 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  174.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  J2 nem valaszolt -> a UART ujrainditasa utan helyreallt, READY
+HIBA 10: SAFETY_OK megszunt
+Vegfokok KI
+      [ESP  175.59 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0038 ERR:10/0 BE:07 I:[490 730 730]mA VM:0 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  175.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  176.59 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0038 ERR:10/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  176.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+Hiba nyugtazva (RESET), volt: 10
+  J1 TMC2209: beallitva
+  J2 TMC2209 (cim 1): nem valaszol (IOIN) - VM? modul? UART?
+  TMC-helyreallitas 1. lepes (ujra 100 ms mulva)...
+  J1 TMC2209: beallitva
+  J2 TMC2209 (cim 1): nem valaszol (IOIN) - VM? modul? UART?
+  TMC-helyreallitas 2. lepes (UART ujrainditas)...
+  J1 TMC2209: beallitva
+  J2 TMC2209 (cim 1): nem valaszol (IOIN) - VM? modul? UART?
+  TMC-helyreallitas 3. lepes (STEP/DIR le, ENN tiltas, UART ujra)...
+  J1 TMC2209: beallitva
+  J2 TMC2209 (cim 1): nem valaszol (IOIN) - VM? modul? UART?
+  J2 TMC2209: egyik lepes sem segitett -> ESP32-ujrainditas kell
+HIBA 9 (J2): TMC2209 hiba
+      [ESP  177.59 s] keret/s:74 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0038 ERR:9/2 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  177.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  178.59 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0038 ERR:9/2 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:65535 us
+      [ESP  178.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  179.59 s] keret/s:83 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0038 ERR:9/2 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  179.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  J2 vegleg nema -> 9-es hiba, J2, vegfokok KI (ERR 9/2)
+Hiba nyugtazva (RESET), volt: 9
+  J1 TMC2209: beallitva
+  J2 TMC2209: beallitva
+  J3 TMC2209: beallitva
+Vegfokok BE - a mert helyzet tartasa
+      [ESP  180.59 s] keret/s:80 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:45853 us
+      [ESP  180.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  181.59 s] keret/s:84 CMD:0001 SEQ:71/71 cel:[-9805 10803 1006] akt:[-9805 10803 1006] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  181.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  a hiba megszunese utan RESET -> ujra READY
+
+=== T18 v1.2e: mar reteszelt hiba (2-es) MELLETT veszleallitas -> vegfokok KI; nyugtazaskor NEM indul el (2026-11-16-i hiba)   (t = 181.96 s) ===
+HIBA 2: celszog a tartomanyon kivul
+  [ OK ]  elozetes hiba: FAULT 2, a vegfokok tartanak
+Tovabbi hiba 10 -> vegfokok KI
+      [ESP  182.59 s] keret/s:83 CMD:0001 SEQ:72/72 cel:[0 6000 14000] akt:[-9805 10803 1006] ST:0038 ERR:2/0 BE:07 I:[490 730 730]mA VM:0 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  182.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  183.59 s] keret/s:83 CMD:0001 SEQ:72/72 cel:[0 6000 14000] akt:[-9805 10803 1006] ST:0038 ERR:2/0 BE:07 I:[490 730 730]mA VM:0 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  183.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  a veszleallitas a mar meglevo hiba mellett is kikapcsolta a vegfokokat
+      [ESP  184.59 s] keret/s:84 CMD:0001 SEQ:72/72 cel:[0 6000 14000] akt:[-9805 10803 1006] ST:0038 ERR:2/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  184.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  185.59 s] keret/s:83 CMD:0001 SEQ:72/72 cel:[0 6000 14000] akt:[-9805 10803 1006] ST:0038 ERR:2/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  185.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  186.59 s] keret/s:84 CMD:0001 SEQ:72/72 cel:[0 6000 14000] akt:[-9805 10803 1006] ST:0038 ERR:2/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  186.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  VM vissza RESET nelkul: a vegfokok KI maradnak, egy lepes sem
+  [ OK ]  a robot nem mozdult
+Hiba nyugtazva (RESET), volt: 2
+  J1 TMC2209: beallitva
+  J2 TMC2209: beallitva
+  J3 TMC2209: beallitva
+Vegfokok BE - a mert helyzet tartasa
+      [ESP  187.59 s] keret/s:80 CMD:0001 SEQ:72/72 cel:[-9806 10805 1003] akt:[-9805 10803 1006] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:45994 us
+      [ESP  187.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  RESET utan: ujra beallitva, READY, a referencia megmaradt
+
+=== T19 v1.2f: VM-ciklus utan ugyanabba az iranyba mozgas (DIR-gyorsitotar hiba, 2026-11-16 23:44)   (t = 188.38 s) ===
+      [ESP  188.59 s] keret/s:83 CMD:0001 SEQ:73/73 cel:[0 6000 4000] akt:[-9607 10709 1067] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  188.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  189.59 s] keret/s:84 CMD:0001 SEQ:73/73 cel:[0 6000 4000] akt:[-6662 9265 1968] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  189.59 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  190.60 s] keret/s:83 CMD:0001 SEQ:73/73 cel:[0 6000 4000] akt:[-3652 7791 2885] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  190.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  191.60 s] keret/s:83 CMD:0001 SEQ:73/73 cel:[0 6000 4000] akt:[-658 6322 3801] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  191.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  192.60 s] keret/s:84 CMD:0001 SEQ:74/74 cel:[500 6200 4200] akt:[503 6203 4202] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  192.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  elozetes mozgas pozitiv iranyban rendben
+HIBA 10: SAFETY_OK megszunt
+Vegfokok KI
+      [ESP  193.60 s] keret/s:83 CMD:0001 SEQ:74/74 cel:[500 6200 4200] akt:[503 6203 4202] ST:0038 ERR:10/0 BE:07 I:[490 730 730]mA VM:0 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  193.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  194.60 s] keret/s:83 CMD:0001 SEQ:74/74 cel:[500 6200 4200] akt:[503 6203 4202] ST:0038 ERR:10/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  194.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+Hiba nyugtazva (RESET), volt: 10
+  J1 TMC2209: beallitva
+  J2 TMC2209: beallitva
+  J3 TMC2209: beallitva
+Vegfokok BE - a mert helyzet tartasa
+      [ESP  195.60 s] keret/s:81 CMD:0001 SEQ:74/74 cel:[500 6200 4200] akt:[503 6203 4202] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:45994 us
+      [ESP  195.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  196.60 s] keret/s:83 CMD:0001 SEQ:74/74 cel:[500 6200 4200] akt:[503 6203 4202] ST:0031 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  196.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  VM vissza + RESET: READY
+  [ OK ]  ujra pozitiv iranyban: celba er (ERR 0, fizikai J1 10.01)
+
+=== T20 v1.2g: PARK parancs (CMD bit2) - a parkolasi helyzetbe referenciafelvetel nelkul   (t = 197.36 s) ===
+      [ESP  197.60 s] keret/s:83 CMD:0001 SEQ:76/76 cel:[2000 6000 5000] akt:[1232 6310 4542] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  197.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  kiindulas: (20; 60; 50) fok
+PARK: a parkolasi helyzetbe
+  [ OK ]  PARK elinditva: MOVING, nincs hiba
+      [ESP  198.60 s] keret/s:84 CMD:0001 SEQ:76/76 cel:[2000 6000 5000] akt:[1119 6356 4704] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  198.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  199.60 s] keret/s:83 CMD:0001 SEQ:76/76 cel:[2000 6000 5000] akt:[-1887 7578 3686] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  199.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  200.60 s] keret/s:84 CMD:0001 SEQ:76/76 cel:[2000 6000 5000] akt:[-4881 8799 2673] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  200.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  201.60 s] keret/s:83 CMD:0001 SEQ:76/76 cel:[2000 6000 5000] akt:[-7887 10023 1656] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  201.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  PARK kesz: (-98; 108; 10,1) fok, IN_POS, nem ment vegallasig
+  [ OK ]  a referencia megmaradt
+      [ESP  202.60 s] keret/s:83 CMD:0001 SEQ:77/77 cel:[0 6000 4000] akt:[-9751 10780 1022] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  202.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  203.60 s] keret/s:84 CMD:0001 SEQ:77/77 cel:[0 6000 4000] akt:[-6939 9401 1881] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  203.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  204.60 s] keret/s:83 CMD:0001 SEQ:77/77 cel:[0 6000 4000] akt:[-3945 7932 2796] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1089 us
+      [ESP  204.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+      [ESP  205.60 s] keret/s:83 CMD:0001 SEQ:77/77 cel:[0 6000 4000] akt:[-939 6460 3714] ST:0033 ERR:0/0 BE:0F I:[482 722 722]mA VM:240 T:[-32768 -32768 -32768] utem:1281 us
+      [ESP  205.60 s]     jel: J1 io:0 ugr:0 AGC:64 ok | J2 io:0 ugr:0 AGC:64 ok | J3 io:34 ugr:0 AGC:64 ok | jeladok:832 us
+  [ OK ]  PARK utan uj SEQ-parancs rendben
+
+=== T16 Modbus-kivetelek (mint a v1.1-ben)   (t = 206.20 s) ===
+  [ OK ]  nem tamogatott funkcio (FC4) -> 01-es kivetel
+  [ OK ]  iras az olvasasi teruletre -> 02-es kivetel
+  [ OK ]  olvasas a terkepen tul -> 02-es kivetel
+
+=== OSSZESEN: 67 rendben, 0 hibas | utem max: 1281 us | t = 206.3 s ===
