@@ -1,0 +1,222 @@
+// =====================================================================
+// FB_VisionComm v0.2 - Modbus TCP kliens a Raspberry Pi 5 latorendszer fele
+// (192.168.0.50:502, CONNECT_ID = 2). Az FB_EspComm v0.3 mintajara.
+//
+// Regiszterek (a Pi oldalon 0-tol, a PLC-ben 40001-tol):
+//   iras   40201..40203 (3 szo):  [0] parancs: bit0 TRIGGER, bit3 RESET
+//                                 [1] keres sorszama   [2] PLC heartbeat
+//   olvasas 40211..40220 (10 szo): [0] allapot: bit0 READY, bit1 BUSY,
+//            bit2 RESULT_VALID, bit3 NO_OBJECT, bit4 CAM_FAULT, bit5 NOT_REACHABLE
+//            [1] visszaigazolt sorszam  [2] Pi heartbeat (100 ms-onkent +1)
+//            [3] elerheto darabok  [4] class_id  [5] konfidencia %
+//            [6] X (0,1 mm)  [7] Y (0,1 mm)  [8] szog (tartalek)  [9] Pi ideje, ms
+//
+// Hasznalat: Request felfuto ele -> Busy -> (kb. 0,2 s) -> Done.
+//   Done = 1 utan: Found = 1 eseten X_mm, Y_mm, ClassId ervenyes;
+//   NoObject / NotReachable / CamFault / Timeout = a kudarc oka.
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// Adatblokk: kuldo / fogado puffer + a kapcsolat leiroja
+// ---------------------------------------------------------------------
+DATA_BLOCK "Vision_Data"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR
+      Write_Buf : Array[0..2] of Word;   // PLC -> Pi (40201..)
+      Read_Buf : Array[0..9] of Word;    // Pi -> PLC (40211..)
+      Conn : TCON_IP_v4;                 // kapcsolat a Pi-hez
+   END_VAR
+
+BEGIN
+   Conn.InterfaceId := 64;               // a PROFINET-interfesz HW-azonositoja (mint az ESP32-nel)
+   Conn.ID := 2;                         // CONNECT_ID = 2 (az ESP32-e 1)
+   Conn.ConnectionType := 16#0B;         // TCP
+   Conn.ActiveEstablished := TRUE;       // a PLC kapcsolodik
+   Conn.RemoteAddress.ADDR[1] := 192;
+   Conn.RemoteAddress.ADDR[2] := 168;
+   Conn.RemoteAddress.ADDR[3] := 0;
+   Conn.RemoteAddress.ADDR[4] := 50;
+   Conn.RemotePort := 502;
+   Conn.LocalPort := 0;
+
+END_DATA_BLOCK
+
+FUNCTION_BLOCK "FB_VisionComm"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.2
+   VAR_INPUT
+      Enable : Bool;      // TRUE = kommunikacio fut
+      Request : Bool;     // felfuto el: uj meres kerese (csak PARK helyzetben!)
+      PiReset : Bool;     // TRUE (legalabb 0,1 s): a Pi hibainak torlese (pl. CAM_FAULT)
+      ResetDiag : Bool;   // TRUE = hibaszamlalo es utolso hiba torlese
+   END_VAR
+
+   VAR_OUTPUT
+      VisionOk : Bool;       // a Pi heartbeatje 1 s-on belul valtozott
+      Busy : Bool;           // meres folyamatban (keres -> valasz)
+      Done : Bool;           // megjott a valasz (a kovetkezo Requestig marad)
+      Found : Bool;          // van elerheto darab: X_mm, Y_mm, ClassId ervenyes
+      NoObject : Bool;       // nincs darab a munkateruleten
+      NotReachable : Bool;   // van darab, de a robot nem eri el
+      CamFault : Bool;       // kamerahiba / a kamera vagy a jelolok elmozdultak
+      Timeout : Bool;        // 2 s alatt nem jott valasz
+      X_mm : Real;           // a darab tetejenek kozepe, robotkoordinata
+      Y_mm : Real;
+      ClassId : Int;         // 0 piros O40, 1 zold O50, 2 sarga O30
+      Count : Int;           // elerheto darabok szama
+      Conf : Int;            // konfidencia, %
+      PiTime_ms : UInt;      // a Pi ideje a triggertol az eredmenyig
+      ReplyTime_ms : DInt;   // v0.2: a teljes kerdes-valasz ido a PLC-bol merve (Request -> Done)
+      LastStatus : Word;     // utolso hibas MB_CLIENT STATUS
+      ErrCount : UDInt;      // hibas tranzakciok szama
+   END_VAR
+
+   VAR
+      MBC : MB_CLIENT;       // egy peldany, felvaltva ir es olvas
+      Step : Int := 1;       // 0 = iras, 1 = olvasas; indulaskor elobb olvas
+      Req : Bool;
+      Seq : UInt;            // a keres sorszama (0-t kihagyjuk)
+      HbCnt : UInt;          // PLC heartbeat
+      OldPiHb : Word;
+      HbTimer : TON_TIME;    // Pi-felugyelet (1 s)
+      ReplyTimer : TON_TIME; // valaszido-felugyelet (2 s)
+      ReqEdge : R_TRIG;
+   END_VAR
+
+   VAR_TEMP
+      HbChanged : Bool;
+      St : Word;             // a Pi allapotszava
+   END_VAR
+
+
+BEGIN
+	// ---------------------------------------------------------------
+	// 0. Diagnosztika nullazasa
+	// ---------------------------------------------------------------
+	IF #ResetDiag THEN
+	    #ErrCount := 0;
+	    #LastStatus := 16#0000;
+	END_IF;
+
+	// ---------------------------------------------------------------
+	// 1. Modbus TCP: felvaltva iras (FC16) es olvasas (FC03),
+	//    a parametereket csak DONE vagy ERROR utan valtjuk.
+	// ---------------------------------------------------------------
+	CASE #Step OF
+	    0:
+	        #MBC(REQ := #Req,
+	             DISCONNECT := FALSE,
+	             MB_MODE := 1,
+	             MB_DATA_ADDR := 40201,
+	             MB_DATA_LEN := 3,
+	             MB_DATA_PTR := "Vision_Data".Write_Buf,
+	             CONNECT := "Vision_Data".Conn);
+	    1:
+	        #MBC(REQ := #Req,
+	             DISCONNECT := FALSE,
+	             MB_MODE := 0,
+	             MB_DATA_ADDR := 40211,
+	             MB_DATA_LEN := 10,
+	             MB_DATA_PTR := "Vision_Data".Read_Buf,
+	             CONNECT := "Vision_Data".Conn);
+	    ELSE
+	        #Step := 0;
+	END_CASE;
+
+	IF #MBC.DONE OR #MBC.ERROR THEN
+	    IF #MBC.ERROR THEN
+	        #ErrCount := #ErrCount + 1;
+	        #LastStatus := #MBC.STATUS;
+	    END_IF;
+	    IF #Step = 0 THEN
+	        #Step := 1;
+	    ELSE
+	        #Step := 0;
+	        // PLC heartbeat: minden iras+olvasas kor utan +1 (a Pi csak naplozza)
+	        IF #HbCnt >= 60000 THEN
+	            #HbCnt := 0;
+	        ELSE
+	            #HbCnt := #HbCnt + 1;
+	        END_IF;
+	        "Vision_Data".Write_Buf[2] := UINT_TO_WORD(#HbCnt);
+	    END_IF;
+	    #Req := FALSE;
+	ELSIF NOT #MBC.BUSY THEN
+	    #Req := #Enable;
+	END_IF;
+
+	// ---------------------------------------------------------------
+	// 2. Uj keres: Request felfuto ele -> uj sorszam + TRIGGER
+	// ---------------------------------------------------------------
+	#ReqEdge(CLK := #Request);
+	IF #ReqEdge.Q AND NOT #Busy THEN
+	    IF #Seq >= 65535 THEN
+	        #Seq := 1;
+	    ELSE
+	        #Seq := #Seq + 1;
+	    END_IF;
+	    "Vision_Data".Write_Buf[1] := UINT_TO_WORD(#Seq);
+	    "Vision_Data".Write_Buf[0].%X0 := TRUE;      // TRIGGER
+	    #Busy := TRUE;
+	    #Done := FALSE;
+	    #Found := FALSE;
+	    #NoObject := FALSE;
+	    #NotReachable := FALSE;
+	    #Timeout := FALSE;
+	END_IF;
+
+	// ---------------------------------------------------------------
+	// 3. Valasz: a Pi visszaigazolta a sorszamot es mar nem BUSY
+	//    (kamerahibanal a Pi a CAM_FAULT-ot allitja, azt is valasznak vesszuk)
+	// ---------------------------------------------------------------
+	#St := "Vision_Data".Read_Buf[0];
+	IF #Busy AND ((WORD_TO_UINT("Vision_Data".Read_Buf[1]) = #Seq AND NOT #St.%X1) OR #St.%X4) THEN
+	    #Busy := FALSE;
+	    #Done := TRUE;
+	    "Vision_Data".Write_Buf[0].%X0 := FALSE;     // TRIGGER le
+	    #Found := #St.%X2;
+	    #NoObject := #St.%X3;
+	    #NotReachable := #St.%X5;
+	    #Count := WORD_TO_INT("Vision_Data".Read_Buf[3]);
+	    #ClassId := WORD_TO_INT("Vision_Data".Read_Buf[4]);
+	    #Conf := WORD_TO_INT("Vision_Data".Read_Buf[5]);
+	    #X_mm := INT_TO_REAL(WORD_TO_INT("Vision_Data".Read_Buf[6])) / 10.0;
+	    #Y_mm := INT_TO_REAL(WORD_TO_INT("Vision_Data".Read_Buf[7])) / 10.0;
+	    #PiTime_ms := WORD_TO_UINT("Vision_Data".Read_Buf[9]);
+	    #ReplyTime_ms := TIME_TO_DINT(#ReplyTimer.ET);   // a kereses ota eltelt ido (az elozo ciklus vegeig)
+	END_IF;
+
+	// ---------------------------------------------------------------
+	// 4. Valaszido: 2 s utan Timeout (a Pi jellemzoen 0,2 s alatt valaszol)
+	// ---------------------------------------------------------------
+	#ReplyTimer(IN := #Busy, PT := T#2S);
+	IF #ReplyTimer.Q THEN
+	    #Busy := FALSE;
+	    #Timeout := TRUE;
+	    "Vision_Data".Write_Buf[0].%X0 := FALSE;
+	END_IF;
+
+	// ---------------------------------------------------------------
+	// 5. Pi RESET (a Pi a bit3 felfuto elere torol) + kamerahiba kijelzese
+	// ---------------------------------------------------------------
+	"Vision_Data".Write_Buf[0].%X3 := #PiReset;
+	IF #PiReset THEN
+	    #Timeout := FALSE;
+	END_IF;
+	#CamFault := #St.%X4;
+
+	// ---------------------------------------------------------------
+	// 6. Pi-felugyelet: a heartbeat (Read_Buf[2]) 100 ms-onkent no;
+	//    ha 1 s-ig nem valtozik -> VisionOk = FALSE.
+	//    A latas nem biztonsagi funkcio: kiesese csak az automata ciklust allitja le.
+	// ---------------------------------------------------------------
+	#HbChanged := "Vision_Data".Read_Buf[2] <> #OldPiHb;
+	IF #HbChanged THEN
+	    #OldPiHb := "Vision_Data".Read_Buf[2];
+	END_IF;
+	#HbTimer(IN := #Enable AND NOT #HbChanged, PT := T#1S);
+	#VisionOk := #Enable AND NOT #HbTimer.Q;
+
+END_FUNCTION_BLOCK

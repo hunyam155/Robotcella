@@ -1,0 +1,31 @@
+# ============================================================
+#  Robotcella látórendszer – beállítások
+#  Csak a kamera és a ChArUco-tábla; a cella többi beállítása
+#  (markerek, darabok, színek, Modbus) a cella.yaml-ban van.
+# ============================================================
+
+kamera:
+  # A program által kért kép mérete (pixel).
+  felbontas: [1280, 720]
+
+  # Az érzékelő üzemmódja. A 2304x1296 a TELJES látómező (2x2 összevonással).
+  # NE állítsd 1536x864-re: az kivágás, kisebb a látómező!
+  erzekelo_mod: [2304, 1296]
+
+  # --- Rögzített képbeállítások ---------------------------------
+  # Ezeket a "python camera.py auto" és a "python camera.py fokusz"
+  # parancs kiírja; az értékeket ide kell bemásolni.
+  # A cellán mért értékek (11. 10.). A fény változása után a Pi-n lévő
+  # config.yaml a mérvadó (camera.py auto 11. 19-én újra lefutott).
+  fokusz_dioptria: 0.85       # élességméréssel a ChArUco-táblán (a dioptria-skála pontatlan)
+  expozicio_us: 9993          # expozíciós idő mikroszekundumban
+  erosites: 1.39              # analóg erősítés
+  szinerosites: [2.269, 1.638]  # fehéregyensúly: [piros, kék] erősítés
+
+# ChArUco kalibrációs tábla (charuco_tabla_A4.pdf)
+charuco:
+  oszlop: 7
+  sor: 5
+  negyzet_mm: 35.0     # MÉRD LE tolómérővel a kinyomtatott táblán, és a mért értéket írd ide!
+  marker_mm: 26.0
+  szotar: DICT_5X5_100

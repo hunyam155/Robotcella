@@ -1,0 +1,131 @@
+// =====================================================================
+//  FB_EspComm v0.3 – Modbus TCP kommunikáció a PLC és az ESP32-S3 között
+//  Egyetlen MB_CLIENT példány, felváltva ír (célszögek, parancs, PLC
+//  heartbeat) és olvas (mért szögek, állapot, hibakód, ESP32 heartbeat).
+//  Indításkor előbb olvas, hogy a mért helyzet meglegyen az első írás előtt.
+//  CommOk = az ESP32 heartbeatje 1 s-on belül változott.
+//  Forrásként importálható a TIA Portalba (External source files).
+// =====================================================================
+FUNCTION_BLOCK "FB_EspComm"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.3
+   VAR_INPUT
+      Enable : Bool;   // TRUE = kommunikacio fut
+      ResetDiag : Bool;   // TRUE = a hibaszamlalo es az utolso hiba torlese
+   END_VAR
+
+   VAR_OUTPUT
+      CommOk : Bool;       // az ESP32 heartbeatje 1 s-on belul valtozott
+      LastStatus : Word;   // utolso hibas MB_CLIENT STATUS
+      ErrCount : UDInt;    // hibas tranzakciok szama
+   END_VAR
+
+   VAR
+      MBC : MB_CLIENT;     // egyetlen peldany, felvaltva ir es olvas
+      Step : Int := 1;     // 0 = iras, 1 = olvasas; indulaskor ELOBB OLVAS (v0.3)
+      ReadOk : Bool;       // volt mar sikeres olvasas (megvan a mert helyzet)
+      Req : Bool;
+      HbCnt : UInt;        // PLC heartbeat szamlalo
+      OldEspHb : Word;
+      HbTimer : TON_TIME;
+   END_VAR
+
+   VAR_TEMP
+      HbChanged : Bool;    // ebben a ciklusban valtozott-e az ESP32 heartbeat
+   END_VAR
+
+
+BEGIN
+	// ---------------------------------------------------------------
+	// Diagnosztika nullazasa (pl. a HMI Diagnosztika kepernyojerol)
+	// ---------------------------------------------------------------
+	IF #ResetDiag THEN
+	    #ErrCount := 0;
+	    #LastStatus := 16#0000;
+	END_IF;
+
+	// ---------------------------------------------------------------
+	// Modbus TCP kliens az ESP32 (192.168.0.40:502) fele.
+	// Egy MB_CLIENT peldany, ugyanazon a kapcsolaton, felvaltva:
+	//   Step 0: iras    40001.. 10 szo  (MB_MODE 1 -> FC16)
+	//   Step 1: olvasas 40101.. 20 szo  (MB_MODE 0 -> FC03)
+	//           Read_Buf[14] (40115) = terepi bemenetek (firmware v1.1):
+	//           bit0 LIM1, bit1 LIM2, bit2 LIM3, bit3 SAFETY_OK, bit4 ENABLE_IN
+	// A parametereket csak DONE vagy ERROR utan valtjuk.
+	// v0.3: indulaskor a Step = 1, vagyis ELOBB OLVASUNK, es csak utana irunk.
+	// ---------------------------------------------------------------
+	CASE #Step OF
+	    0:
+	        #MBC(REQ := #Req,
+	             DISCONNECT := FALSE,
+	             MB_MODE := 1,
+	             MB_DATA_ADDR := 40001,
+	             MB_DATA_LEN := 10,
+	             MB_DATA_PTR := "MB_Data".Write_Buf,
+	             CONNECT := "MB_Data".Conn);
+	    1:
+	        #MBC(REQ := #Req,
+	             DISCONNECT := FALSE,
+	             MB_MODE := 0,
+	             MB_DATA_ADDR := 40101,
+	             MB_DATA_LEN := 20,
+	             MB_DATA_PTR := "MB_Data".Read_Buf,
+	             CONNECT := "MB_Data".Conn);
+	    ELSE
+	        #Step := 0;
+	END_CASE;
+
+	IF #MBC.DONE OR #MBC.ERROR THEN
+	    IF #MBC.ERROR THEN
+	        #ErrCount := #ErrCount + 1;
+	        #LastStatus := #MBC.STATUS;
+	    END_IF;
+
+	    IF #Step = 1 AND #MBC.DONE THEN
+	        #ReadOk := TRUE;         // a Read_Buf mar valodi mert helyzetet tartalmaz
+	    END_IF;
+
+	    IF #Step = 0 THEN
+	        #Step := 1;
+	    ELSE
+	        #Step := 0;
+	        // PLC heartbeat: minden teljes iras+olvasas kor utan +1
+	        IF #HbCnt >= 60000 THEN
+	            #HbCnt := 0;
+	        ELSE
+	            #HbCnt := #HbCnt + 1;
+	        END_IF;
+	        "MB_Data".Write_Buf[2] := UINT_TO_WORD(#HbCnt);
+	    END_IF;
+	    #Req := FALSE;               // egy ciklusra elengedjuk
+	ELSIF NOT #MBC.BUSY THEN
+	    #Req := #Enable;             // kovetkezo keres indul
+	END_IF;
+
+	// ---------------------------------------------------------------
+	// Zokkenomentes (bumpless) indulas - v0.3
+	// Amig nincs ENABLE (Write_Buf[0] bit0), a celszog koveti a mert
+	// helyzetet (ACT_J1..3 = Read_Buf[3..5] -> TGT_J1..3 = Write_Buf[3..5]).
+	// Igy PLC-ujrainditas utan nem megy ki 0-s (tartomanyon kivuli) cel,
+	// es ENABLE-kor a robot ott marad, ahol all.
+	// Celszoget ezert csak ENABLE mellett adjunk!
+	// ---------------------------------------------------------------
+	IF #ReadOk AND NOT "MB_Data".Write_Buf[0].%X0 THEN
+	    "MB_Data".Write_Buf[3] := "MB_Data".Read_Buf[3];
+	    "MB_Data".Write_Buf[4] := "MB_Data".Read_Buf[4];
+	    "MB_Data".Write_Buf[5] := "MB_Data".Read_Buf[5];
+	END_IF;
+
+	// ---------------------------------------------------------------
+	// ESP32 felugyelet: a heartbeat (Read_Buf[2]) 100 ms-onkent no.
+	// Ha 1 s-ig nem valtozik -> CommOk = FALSE
+	// ---------------------------------------------------------------
+	#HbChanged := "MB_Data".Read_Buf[2] <> #OldEspHb;
+	IF #HbChanged THEN
+	    #OldEspHb := "MB_Data".Read_Buf[2];
+	END_IF;
+	// Valtozaskor az IN egy ciklusra FALSE -> az idozito nullazodik
+	#HbTimer(IN := #Enable AND NOT #HbChanged, PT := T#1S);
+	#CommOk := #Enable AND NOT #HbTimer.Q;
+
+END_FUNCTION_BLOCK

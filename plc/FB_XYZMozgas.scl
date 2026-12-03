@@ -1,0 +1,118 @@
+// =====================================================================
+// FB_XYZMozgas v0.1b - a robot egy XYZ pontra viszi a TCP-t (11. 22.; 11. 23.: sebessegfuggo idotullepes)
+// A PLC FC_InverzKinematika-javal szamol, a celszogeket az MB_Data
+// irasi pufferebe teszi (FB_EspComm kuldi el), uj sorszammal indit,
+// es megvarja, hogy az ESP32 nyugtazza (ACK = SEQ) es celba erjen (IN_POS).
+// Ez lesz a kesobbi FB_PickPlace alapja is.
+//
+// MB_Data (ESP32 regiszterterkep, 8. melleklet):
+//   Write_Buf[0] CMD (bit0 ENABLE, bit1 HOME, bit2 PARK, bit3 RESET)
+//   Write_Buf[1] SEQ   Write_Buf[3..5] TGT_J1..3 (0,01 fok, INT)   Write_Buf[6] SPEED (%)
+//   Read_Buf[0] STATUS (bit0 READY, bit1 MOVING, bit2 IN_POS, bit3 FAULT, bit5 HOMED)
+//   Read_Buf[1] ACK_SEQ
+//
+// Hasznalat: X_mm, Y_mm, Z_mm, Speed beallitasa, majd Start felfuto ele.
+//   Feltetel: ENABLE be, a robot referenciat vett (HOMED), nincs FAULT.
+// =====================================================================
+
+// Kezelo-DB: a figyelotablabol (kesobb a HMI-rol) ezeket allitod.
+// (Az FB bemeneteit a figyelotabla nem tudja atirni, ezert DB-n at.)
+DATA_BLOCK "XYZ_Kezi"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR
+      X_mm : Real := 175.0;
+      Y_mm : Real := 0.0;
+      Z_mm : Real := 60.0;
+      Speed : Int := 30;     // %, 100 % = 30 fok/s
+      Start : Bool;          // 0 -> 1: indul
+   END_VAR
+BEGIN
+END_DATA_BLOCK
+
+FUNCTION_BLOCK "FB_XYZMozgas"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      Start : Bool;          // felfuto el: mozgas inditasa
+      X_mm : Real;
+      Y_mm : Real;
+      Z_mm : Real;
+      Speed : Int;           // 1..100 %
+   END_VAR
+
+   VAR_OUTPUT
+      Busy : Bool;           // mozgas folyamatban
+      Done : Bool;           // celba ert (a kovetkezo Startig marad)
+      Error : Bool;          // hiba: lasd ErrCode
+      ErrCode : Int;         // 1 nem elerheto, 2 nincs ENABLE/referencia, 3 FAULT, 4 idotullepes (10 s + 200 fok ut a Speed sebessegevel)
+      Theta1 : Real;         // a kiszamolt celszogek, fok
+      Theta2 : Real;
+      Theta3 : Real;
+   END_VAR
+
+   VAR
+      StartEdge : R_TRIG;
+      Seq : UInt;
+      SpeedPct : Int;        // a mozgas inditasakor ervenyes sebesseg (1..100 %)
+      MoveTimer : TON_TIME;   // ("Timer" foglalt szo, nem lehet valtozonev)
+   END_VAR
+
+   VAR_TEMP
+      Ok : Bool;
+      St : Word;
+   END_VAR
+
+BEGIN
+	#St := "MB_Data".Read_Buf[0];
+
+	// 1. Inditas
+	#StartEdge(CLK := #Start);
+	IF #StartEdge.Q AND NOT #Busy THEN
+	    #Done := FALSE;
+	    #Error := FALSE;
+	    #ErrCode := 0;
+	    #Ok := "FC_InverzKinematika"(x := #X_mm, y := #Y_mm, z := #Z_mm,
+	                                 theta1 => #Theta1, theta2 => #Theta2, theta3 => #Theta3);
+	    IF NOT #Ok THEN
+	        #Error := TRUE;
+	        #ErrCode := 1;                              // a pont nem erheto el
+	    ELSIF NOT "MB_Data".Write_Buf[0].%X0 OR NOT #St.%X5 OR #St.%X3 THEN
+	        #Error := TRUE;
+	        #ErrCode := 2;                              // nincs ENABLE, nincs referencia vagy FAULT all
+	    ELSE
+	        "MB_Data".Write_Buf[3] := INT_TO_WORD(REAL_TO_INT(#Theta1 * 100.0));
+	        "MB_Data".Write_Buf[4] := INT_TO_WORD(REAL_TO_INT(#Theta2 * 100.0));
+	        "MB_Data".Write_Buf[5] := INT_TO_WORD(REAL_TO_INT(#Theta3 * 100.0));
+	        #SpeedPct := LIMIT(MN := 1, IN := #Speed, MX := 100);
+	        "MB_Data".Write_Buf[6] := INT_TO_WORD(#SpeedPct);
+	        // uj sorszam (a 0-t kihagyjuk); a puffer jelenlegi erteketol folytatjuk
+	        #Seq := WORD_TO_UINT("MB_Data".Write_Buf[1]);
+	        IF #Seq >= 65535 THEN #Seq := 1; ELSE #Seq := #Seq + 1; END_IF;
+	        "MB_Data".Write_Buf[1] := UINT_TO_WORD(#Seq);
+	        #Busy := TRUE;
+	    END_IF;
+	END_IF;
+
+	// 2. Varakozas: az ESP32 nyugtazta az uj sorszamot, es celban all
+	IF #Busy THEN
+	    IF #St.%X3 THEN
+	        #Busy := FALSE;
+	        #Error := TRUE;
+	        #ErrCode := 3;                              // FAULT (hibakod: ESP32 ERROR regiszter)
+	    ELSIF WORD_TO_UINT("MB_Data".Read_Buf[1]) = #Seq AND #St.%X2 AND NOT #St.%X1 THEN
+	        #Busy := FALSE;
+	        #Done := TRUE;
+	    END_IF;
+	END_IF;
+
+	// 3. Idotullepes a sebesseghez igazitva: 100 % = 30 fok/s, a leghosszabb csuklout kb. 200 fok
+	//    -> 200 / (0,3 * Speed) s + 10 s tartalek (5 %-on 143 s, 30 %-on 32 s, 100 %-on 17 s)
+	#MoveTimer(IN := #Busy, PT := DINT_TO_TIME(10000 + 666667 / INT_TO_DINT(MAX(IN1 := #SpeedPct, IN2 := 1))));
+	IF #MoveTimer.Q THEN
+	    #Busy := FALSE;
+	    #Error := TRUE;
+	    #ErrCode := 4;
+	END_IF;
+END_FUNCTION_BLOCK

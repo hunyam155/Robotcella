@@ -1,0 +1,258 @@
+// =====================================================================
+// FB_PickPlace v0.1b - automata felvetel-lerakas ciklus (11. 24.)
+//
+// A ciklus: varakozo helyzet -> kep (Pi) -> a darab fole -> le -> szivas ->
+//           fel -> a zseb fole -> le -> elengedes -> fel -> (ujra, ha Folyamatos)
+// A mozgast a beagyazott FB_XYZMozgas vegzi (PLC inverz kinematika -> ESP32),
+// a kepet a "FB_VisionComm_DB" peldany adja (az OB1-ben hivva).
+//
+// A megfogo cserelheto: most motoros hobbi-vakuumpumpa + utvalto (idozitessel),
+// a vedesre Festo Venturi-generator + SPAU vakuumkapcsolo (VakuumSzenzor := TRUE).
+// Csak a kimenetek kiosztasat es a parametereket kell atirni, a lepessor ugyanaz.
+//
+// OB1-ben (a FB_VisionComm hivasa ELE vagy MOGE, mindegy):
+//   "FB_PickPlace_DB"(Start := "PP_Start", Stop := "PP_Stop", Folyamatos := "PP_Folyamatos",
+//                     Reset := "PP_Reset", VakuumOk := "Vakuum_OK");
+//   "Q_Szivas"    := "FB_PickPlace_DB".Szivas;      // pl. %Q0.0 (rele -> pumpa / szelep)
+//   "Q_Elengedes" := "FB_PickPlace_DB".Elengedes;   // pl. %Q0.1 (szellozo / lefuvo szelep), ha van
+//   es a FB_VisionComm Request bemenete:  Request := "KepKeres" OR "FB_PickPlace_DB".VisionReq
+//
+// FONTOS: automata uzem kozben a kezi XYZ-mozgatast (XYZ_Kezi) ne inditsd, mert ugyanazt
+// az MB_Data puffert irja. (A HMI-n a kezi gombok Busy alatt tiltva legyenek.)
+// A parameterek (Z_UT, idok, zsebek...) a peldany-DB statikus valtozoi: a figyelotablabol
+// vagy a HMI-rol modosithatok, a hivas nem irja felul oket.
+// =====================================================================
+FUNCTION_BLOCK "FB_PickPlace"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      Start : Bool;          // felfuto el: ciklus inditasa
+      Stop : Bool;           // TRUE: a folyamatban levo ciklus vegen megall
+      Folyamatos : Bool;     // TRUE: amig van darab, ujrakezdi
+      Reset : Bool;          // felfuto el: hiba nyugtazasa
+      VakuumOk : Bool;       // a vakuumkapcsolo (SPAU) jele - csak VakuumSzenzor = TRUE eseten
+   END_VAR
+
+   VAR_OUTPUT
+      Busy : Bool;           // a ciklus fut
+      Error : Bool;
+      ErrCode : Int;         // 11..14 mozgas (FB_XYZMozgas 1..4), 21 CAM_FAULT, 22 Pi idotullepes,
+                             // 23 a Pi nem el (VisionOk), 24 ismeretlen darab, 51 nincs vakuum, 71 elejtette
+      Lepes : Int;           // az aktualis lepes (HMI-re)
+      Info : Int;            // az utolso megallas oka: 1 nincs tobb darab, 2 a darab nem erheto el, 3 leallitva
+      Szivas : Bool;         // kimenet: vakuum BE
+      Elengedes : Bool;      // kimenet: elengedes (szelloztetes / lefuvas)
+      VisionReq : Bool;      // kepkeres a FB_VisionComm fele (egy PLC-ciklusnyi impulzus)
+      Darab : Int;           // az aktualis darab class_id-je (0 piros, 1 zold, 2 sarga)
+      CycleCount : DInt;     // sikeres ciklusok szama
+      LastCycle_ms : DInt;   // az utolso ciklus ideje (kepkeres -> a zseb folott ujra fent)
+   END_VAR
+
+   VAR
+      // ---- parameterek (a peldany-DB-ben allithatok) ----
+      Z_UT : Real := 70.0;             // utazasi magassag, mm (a vitt darab alja is a tobbiek fole kerul)
+      Z_BENYOMAS : Real := 3.0;        // felvetelkor ennyivel lejjebb, mint a darab teteje (rugos szar, 16 mm loket)
+      Z_LERAK : Real := 1.0;           // lerakaskor ennyivel lejjebb, mint a betanitott erintesi magassag (ZsebTeto)
+      Speed_Gyors : Int := 60;         // %, 100 % = 30 fok/s
+      Speed_Lassu : Int := 15;         // fuggoleges kozelites
+      T_Fogas : Time := T#800MS;       // szivas utan ennyit var (hobbi pumpa); szenzorral: ennyi a hatarido
+      T_Elenged : Time := T#500MS;     // elengedes ideje
+      VakuumSzenzor : Bool := FALSE;   // TRUE: Festo SPAU figyelese (vedesre)
+      VarX : Real := 0.0;              // varakozo helyzet: a kar nem takarja a jeloloket es a darabokat
+      VarY : Real := -110.0;           // a robot JOBB oldala (a talca felol); 11. 24.-ig +110 (bal), amig a J3 kabel -45 fokon hibazott
+      VarZ : Real := 150.0;
+      // a zsebek BETANITOTT helye (11. 24., a robottal megkeresve, XYZ_Kezi): A piros, B zold, C sarga
+      ZsebX : Array[0..2] of Real := [68.0, 129.75, 188.25];
+      ZsebY : Array[0..2] of Real := [-131.0, -130.0, -130.0];
+      ZsebTeto : Array[0..2] of Real := [34.0, 31.0, 41.0];  // Z, ahol a korong a zsebben ulo darab tetejet eppen eleri
+      DarabH : Array[0..2] of Real := [25.0, 20.0, 30.0];    // a darab magassaga, mm
+
+      // ---- belso ----
+      Mozgas : "FB_XYZMozgas";
+      StartEdge : R_TRIG;
+      ResetEdge : R_TRIG;
+      Belepes : Bool;        // TRUE: a lepes elso ciklusa
+      MovStart : Bool;
+      TX : Real;
+      TY : Real;
+      TZ : Real;
+      TSpeed : Int;
+      SawBusy : Bool;
+      StopKert : Bool;
+      CycleRun : Bool;
+      PX : Real;             // a felismert darab helye
+      PY : Real;
+      LepesTimer : TON_TIME;
+      CycleTimer : TON_TIME;
+   END_VAR
+
+   VAR_TEMP
+      Mozgo : Bool;          // mozgas-lepes: a kozos varakozo resz kezeli
+      Kov : Int;             // a mozgas utani lepes
+   END_VAR
+
+BEGIN
+	#StartEdge(CLK := #Start);
+	#ResetEdge(CLK := #Reset);
+	IF #Stop THEN #StopKert := TRUE; END_IF;
+
+	// a mozgas FB-t minden ciklusban hivjuk; a Start csak egy ciklusig TRUE
+	#Mozgas(Start := #MovStart, X_mm := #TX, Y_mm := #TY, Z_mm := #TZ, Speed := #TSpeed);
+	#MovStart := FALSE;
+	#VisionReq := FALSE;
+	#Mozgo := FALSE;
+	#Kov := 0;
+
+	CASE #Lepes OF
+	    0:  // ---- ALAPHELYZET ----
+	        #Busy := FALSE;
+	        IF #StartEdge.Q AND NOT #Error THEN
+	            #StopKert := FALSE;
+	            #Info := 0;
+	            #Busy := TRUE;
+	            #Lepes := 10; #Belepes := TRUE;
+	        END_IF;
+
+	    10: // ---- varakozo helyzet (a kar ne legyen a kepen) ----
+	        IF #Belepes THEN #TX := #VarX; #TY := #VarY; #TZ := #VarZ; #TSpeed := #Speed_Gyors; END_IF;
+	        #Mozgo := TRUE; #Kov := 20;
+
+	    20: // ---- kepkeres a Pi-tol ----
+	        IF #Belepes THEN
+	            #Belepes := FALSE;
+	            IF NOT "FB_VisionComm_DB".VisionOk THEN
+	                #ErrCode := 23; #Lepes := 999;
+	            ELSE
+	                #VisionReq := TRUE; #SawBusy := FALSE;
+	                #CycleRun := TRUE;                     // a ciklusido a kepkeressel indul
+	            END_IF;
+	        ELSE
+	            IF "FB_VisionComm_DB".Busy THEN #SawBusy := TRUE; END_IF;
+	            IF #SawBusy AND "FB_VisionComm_DB".Done AND NOT "FB_VisionComm_DB".Busy THEN
+	                IF "FB_VisionComm_DB".Found THEN
+	                    #Darab := "FB_VisionComm_DB".ClassId;
+	                    #PX := "FB_VisionComm_DB".X_mm;
+	                    #PY := "FB_VisionComm_DB".Y_mm;
+	                    IF #Darab < 0 OR #Darab > 2 THEN
+	                        #ErrCode := 24; #Lepes := 999;
+	                    ELSE
+	                        #Lepes := 30; #Belepes := TRUE;
+	                    END_IF;
+	                ELSIF "FB_VisionComm_DB".CamFault THEN
+	                    #ErrCode := 21; #Lepes := 999;
+	                ELSIF "FB_VisionComm_DB".Timeout THEN
+	                    #ErrCode := 22; #Lepes := 999;
+	                ELSE                                   // nincs (elerheto) darab: a ciklus rendben veget ert
+	                    IF "FB_VisionComm_DB".NotReachable THEN #Info := 2; ELSE #Info := 1; END_IF;
+	                    #CycleRun := FALSE;
+	                    #Lepes := 0;
+	                END_IF;
+	            ELSIF #LepesTimer.Q THEN                   // 5 s alatt sem jott valasz
+	                #ErrCode := 22; #Lepes := 999;
+	            END_IF;
+	        END_IF;
+
+	    30: // ---- a darab fole ----
+	        IF #Belepes THEN #TX := #PX; #TY := #PY; #TZ := #Z_UT; #TSpeed := #Speed_Gyors; END_IF;
+	        #Mozgo := TRUE; #Kov := 40;
+
+	    40: // ---- le a darabra (a rugos szar elnyeli a 0-4 mm magassagi elterest) ----
+	        IF #Belepes THEN
+	            #TZ := #DarabH[#Darab] - #Z_BENYOMAS; #TSpeed := #Speed_Lassu;
+	        END_IF;
+	        #Mozgo := TRUE; #Kov := 50;
+
+	    50: // ---- szivas ----
+	        #Szivas := TRUE;
+	        IF #Belepes THEN
+	            #Belepes := FALSE;
+	        ELSIF #VakuumSzenzor THEN
+	            IF #VakuumOk THEN #Lepes := 60; #Belepes := TRUE;
+	            ELSIF #LepesTimer.Q THEN #ErrCode := 51; #Lepes := 999; END_IF;
+	        ELSIF #LepesTimer.Q THEN
+	            #Lepes := 60; #Belepes := TRUE;
+	        END_IF;
+
+	    60: // ---- fel ----
+	        IF #Belepes THEN #TZ := #Z_UT; #TSpeed := #Speed_Lassu; END_IF;
+	        #Mozgo := TRUE; #Kov := 70;
+
+	    70: // ---- a zseb fole ----
+	        IF #Belepes THEN
+	            #TX := #ZsebX[#Darab]; #TY := #ZsebY[#Darab]; #TZ := #Z_UT; #TSpeed := #Speed_Gyors;
+	        END_IF;
+	        #Mozgo := TRUE; #Kov := 80;
+
+	    80: // ---- le a zsebbe ----
+	        IF #Belepes THEN #TZ := #ZsebTeto[#Darab] - #Z_LERAK; #TSpeed := #Speed_Lassu; END_IF;
+	        #Mozgo := TRUE; #Kov := 90;
+
+	    90: // ---- elengedes ----
+	        #Szivas := FALSE;
+	        #Elengedes := TRUE;
+	        IF #Belepes THEN
+	            #Belepes := FALSE;
+	        ELSIF #LepesTimer.Q THEN
+	            #Lepes := 100; #Belepes := TRUE;
+	        END_IF;
+
+	    100: // ---- fel ----
+	        #Elengedes := FALSE;
+	        IF #Belepes THEN #TZ := #Z_UT; #TSpeed := #Speed_Lassu; END_IF;
+	        #Mozgo := TRUE; #Kov := 110;
+
+	    110: // ---- ciklus vege ----
+	        #LastCycle_ms := TIME_TO_DINT(#CycleTimer.ET);
+	        #CycleRun := FALSE;
+	        #CycleCount := #CycleCount + 1;
+	        IF #Folyamatos AND NOT #StopKert THEN
+	            #Lepes := 10; #Belepes := TRUE;
+	        ELSE
+	            IF #StopKert THEN #Info := 3; END_IF;
+	            #Lepes := 0;
+	        END_IF;
+
+	    999: // ---- HIBA: a robot all; a szivas marad (a darab ne essen le) ----
+	        #Busy := FALSE;
+	        #Error := TRUE;
+	        #Elengedes := FALSE;
+	        #CycleRun := FALSE;
+	        IF #ResetEdge.Q THEN                           // nyugtazas: a kezelo vegye ki a darabot!
+	            #Error := FALSE; #ErrCode := 0;
+	            #Szivas := FALSE;
+	            #Lepes := 0;
+	        END_IF;
+
+	    ELSE
+	        #Lepes := 0;
+	END_CASE;
+
+	// ---- kozos mozgas-kezeles: inditas, varakozas, hiba ----
+	IF #Mozgo THEN
+	    IF #Belepes THEN
+	        #MovStart := TRUE;                             // a kovetkezo ciklus Mozgas-hivasa indit
+	        #Belepes := FALSE;
+	    ELSIF #Mozgas.Error THEN
+	        #ErrCode := 10 + #Mozgas.ErrCode; #Lepes := 999;
+	    ELSIF #Mozgas.Done AND NOT #Mozgas.Busy THEN
+	        #Lepes := #Kov; #Belepes := TRUE;
+	    END_IF;
+	END_IF;
+
+	// szallitas kozben a vakuumot (ha van szenzor) figyeljuk
+	IF #VakuumSzenzor AND #Szivas AND (#Lepes = 60 OR #Lepes = 70 OR #Lepes = 80) AND NOT #VakuumOk THEN
+	    #ErrCode := 71; #Lepes := 999;
+	END_IF;
+
+	// lepes-idozito: 20 kep (5 s), 50 szivas (T_Fogas), 90 elengedes (T_Elenged)
+	IF #Lepes = 50 THEN
+	    #LepesTimer(IN := NOT #Belepes, PT := #T_Fogas);
+	ELSIF #Lepes = 90 THEN
+	    #LepesTimer(IN := NOT #Belepes, PT := #T_Elenged);
+	ELSIF #Lepes = 20 THEN
+	    #LepesTimer(IN := NOT #Belepes, PT := T#5S);
+	ELSE
+	    #LepesTimer(IN := FALSE, PT := T#5S);
+	END_IF;
+	#CycleTimer(IN := #CycleRun, PT := T#1H);
+END_FUNCTION_BLOCK

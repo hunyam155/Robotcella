@@ -1,0 +1,74 @@
+# ============================================================
+#  Robotcella látórendszer – a cella és a folyamat beállításai
+#  (a kamera beállításai a config.yaml-ban maradnak)
+#  Behúzás: mindig 2 szóköz, tabulátor nem lehet benne!
+# ============================================================
+
+# --- Sarokmarkerek (külső kalibráció, calib.py) -------------------------
+cella:
+  marker_mm: 40.0            # a fekete négyzet oldala (mérd le a kinyomtatott markeren)
+  marker_z_mm: 0.0           # a marker felülete az asztal felett (tartón: a tartó vastagsága)
+  # A markerek KÖZEPE robotkoordinátában, mm: X előre, Y balra (+Y = a robot bal oldala)
+  markerek:
+    0: [212.8, 207.7]        # bal elöl   (a képről mérve, 11. 19.; névleges 210, 210)
+    1: [212.9, -207.4]       # jobb elöl  (névleges 210, -210)
+    2: [37.0, -211.0]        # jobb hátul (névleges 40, -210)
+    3: [37.3, 210.6]         # bal hátul  (névleges 40, 210)
+  # A felismerés csak a rajzolt munkaterületen belül keres
+  munkaterulet_x: [0.0, 250.0]
+  munkaterulet_y: [-250.0, 250.0]
+  # 9 pontos robotos kalibráció (11. 24., sárga Ø30, központosító sapka):
+  # robot = skala · R(forgatas_fok) · kamera + (tx, ty). Maradék: RMS 1,4 mm.
+  robot_illesztes:
+    skala: 1.04215
+    forgatas_fok: 1.151
+    tx_mm: 0.00
+    ty_mm: 3.58
+  marker_hiba_px: 3.0        # a markerek egymáshoz képesti hibája; ennél nagyobb -> CAM_FAULT (egy marker elmozdult)
+  kovetes: true              # a kamera helyzetét minden képen újraszámolja a markerekből (kis mozgást kompenzál)
+  max_elmozdulas_px: 40.0    # ennél nagyobb elmozdulás -> CAM_FAULT, újra kell kalibrálni
+  marker_kivagas_mm: null    # null = a markereket nem vágja ki (fekete-fehérek); színes tartónál pl. 10
+  robot_r_mm: 90.0           # a robot talapzata körül ennyi sugarú hengert kihagy a keresés
+  robot_z_mm: 170.0          # (a henger magassága: a motorok teteje; 11. 22.: a talapzat +10 mm), 0 vagy null = nincs kihagyás
+
+# --- Darabok ------------------------------------------------------------
+# class_id = a PLC-nek küldött osztály (214-es regiszter)
+# alak: kor (henger) vagy hatszog; meret_mm: átmérő, hatszögnél a laptávolság
+darabok:
+  - {id: 0, nev: piros,  szin: piros, alak: kor,     meret_mm: 40.0, magassag_mm: 25.0}
+  - {id: 1, nev: zold,   szin: zold,  alak: kor,     meret_mm: 50.0, magassag_mm: 20.0}
+  - {id: 2, nev: sarga,  szin: sarga, alak: kor,     meret_mm: 30.0, magassag_mm: 30.0}
+  # a kék hatszög (id 3) 11. 20-án kimaradt
+
+# --- Színtartományok (HSV, OpenCV-skála: H 0–179, S 0–255, V 0–255) -----
+# Egy szín több tartományból is állhat (a piros a skála két végén van).
+# Formátum: [H_min, S_min, V_min, H_max, S_max, V_max]
+# A "python szin_hangolo.py" a valódi darabokból kiszámolja és kiírja ezeket.
+szinek:
+  # a cellán kimérve (szin_hangolo.py, 11. 19.)
+  piros: [[173, 86, 66, 179, 255, 255], [0, 86, 66, 9, 255, 255]]
+  sarga: [[18, 89, 83, 33, 255, 255]]
+  zold:  [[61, 88, 32, 84, 255, 255]]
+
+# --- Felismerő ----------------------------------------------------------
+felismero:
+  tipus: opencv              # a detector_<tipus>.py fájl (később: yolo)
+  elmosas_px: 5              # Gauss-elmosás a színszűrés előtt (páratlan szám)
+  nyitas_px: 5               # zajszűrés (apró pöttyök törlése)
+  zaras_px: 9                # lyukak, rések bezárása a foltban
+  terulet_min: 0.5           # a folt területe a várthoz képest (alsó határ)
+  terulet_max: 2.2           # (felső határ; az oldallap miatt a folt nagyobb a tetőnél)
+  tomorseg_min: 0.85         # terület / konvex burok területe (a zaj ennél kisebb)
+  min_konfidencia: 0.4       # ennél kisebb konfidenciájú találat nem kerül át
+  valasztas: legkozelebbi    # melyik darab menjen a PLC-nek: legkozelebbi (a J1-hez) vagy konfidencia
+  meret_tures: 0.25          # a mért (mm) méret legfeljebb ennyivel térhet el a névlegestől
+
+# --- Modbus TCP ---------------------------------------------------------
+modbus:
+  port: 502
+  cim_eltolas: 0             # 0 = szabványos: a PLC 40201-es címe = a 200-as regiszter
+  pi_heartbeat_ms: 100
+
+# --- Élőkép a böngészőben (http://192.168.0.50:8080) ---------------------
+elokep:
+  port: 8080

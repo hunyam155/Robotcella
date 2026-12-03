@@ -1,0 +1,123 @@
+// =====================================================================
+//  FC_Atan2 + FC_InverzKinematika – a robot inverz kinematikája (6. fejezet)
+//  FC_Atan2: kétargumentumú arkusztangens (az S7-1200-on nincs beépítve).
+//  FC_InverzKinematika: TCP (x, y, z mm) -> csuklószögek (fok); TRUE, ha a
+//  pont elérhető (a csuklótartományokon belül van). Ugyanazok a képletek és
+//  konstansok, mint a Pi kinematika.py-jában (H0 = 150 mm).
+// =====================================================================
+FUNCTION "FC_Atan2" : Real
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// Kétargumentumú arkusztangens [rad], értéktartomány: -PI ... +PI
+   VAR_INPUT
+      y : Real;
+      x : Real;
+   END_VAR
+   VAR CONSTANT
+      PI_C : Real := 3.141593;
+   END_VAR
+
+BEGIN
+    IF #x > 0.0 THEN
+        #FC_Atan2 := ATAN(#y / #x);
+    ELSIF #x < 0.0 THEN
+        IF #y >= 0.0 THEN
+            #FC_Atan2 := ATAN(#y / #x) + #PI_C;
+        ELSE
+            #FC_Atan2 := ATAN(#y / #x) - #PI_C;
+        END_IF;
+    ELSIF #y > 0.0 THEN
+        #FC_Atan2 := #PI_C / 2.0;
+    ELSIF #y < 0.0 THEN
+        #FC_Atan2 := -#PI_C / 2.0;
+    ELSE
+        #FC_Atan2 := 0.0;   // x = y = 0: nem értelmezett
+    END_IF;
+END_FUNCTION
+
+FUNCTION "FC_InverzKinematika" : Bool
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// Bemenet: a TCP koordinátái [mm]; kimenet: csuklószögek [fok]
+// Visszatérési érték: TRUE, ha a pont elérhető
+   VAR_INPUT
+      x : Real;
+      y : Real;
+      z : Real;
+   END_VAR
+   VAR_OUTPUT
+      theta1 : Real;
+      theta2 : Real;
+      theta3 : Real;
+   END_VAR
+   VAR_TEMP
+      t1 : Real;
+      r : Real;
+      rho : Real;
+      zeta : Real;
+      D : Real;
+      phi : Real;
+      beta : Real;
+      gamma : Real;
+   END_VAR
+   VAR CONSTANT
+      L : Real := 120.0;          // felkar és alkar hossza [mm]
+      A0 : Real := 0.0;           // váll vízszintes eltolása [mm]
+      H0 : Real := 150.0;         // váll magassága az asztal felett [mm] (11. 22.: a talapzat +10 mm)
+      AE : Real := 32.5;          // TCP vízszintes eltolása [mm]
+      DE : Real := 40.0;          // TCP függőleges eltolása, lefelé [mm]
+      THETA1_MIN : Real := -100.0; // a talapzat tartománya (LIM1: -105 fok)
+      THETA1_MAX : Real := 100.0;
+      THETA2_MIN : Real := -10.0; // a felkar tartománya (LIM2: 113,9 fok)
+      THETA2_MAX : Real := 110.0;
+      THETA3_MIN : Real := 8.1;   // az alkar tartománya (LIM3: 7,1 fok + 1 fok)
+      THETA3_MAX : Real := 120.0;
+      GAMMA_MIN : Real := 30.0;   // könyökszög-korlát [fok], a valódi roboton meghatározva
+      GAMMA_MAX : Real := 145.0;  // mérve: a paralelogramma rúdjai itt összeérnek
+      RAD2DEG : Real := 57.29578;
+   END_VAR
+
+BEGIN
+    #theta1 := 0.0;
+    #theta2 := 0.0;
+    #theta3 := 0.0;
+    #FC_InverzKinematika := FALSE;
+
+    // 1. lépés: a talapzat szöge és a vízszintes távolság
+    #t1 := "FC_Atan2"(y := #y, x := #x) * #RAD2DEG;
+    IF #t1 < #THETA1_MIN OR #t1 > #THETA1_MAX THEN
+        RETURN;                 // a talapzat nem fordulhat ide
+    END_IF;
+    #r := SQRT(#x * #x + #y * #y);
+
+    // 2. lépés: a csuklópont a kar síkjában
+    #rho := #r - #A0 - #AE;
+    #zeta := #z + #DE - #H0;
+
+    // 3. lépés: váll-csukló távolság és elérhetőség
+    #D := SQRT(#rho * #rho + #zeta * #zeta);
+    IF (#D < 1.0) OR (#D >= 2.0 * #L) THEN
+        RETURN;                 // a pont nem érhető el
+    END_IF;
+    #phi := "FC_Atan2"(y := #zeta, x := #rho);
+    #beta := ACOS(#D / (2.0 * #L));
+
+    // könyökszög-korlát
+    #gamma := 180.0 - 2.0 * #beta * #RAD2DEG;
+    IF (#gamma < #GAMMA_MIN) OR (#gamma > #GAMMA_MAX) THEN
+        RETURN;
+    END_IF;
+
+    // 4. lépés: a csuklószögek fokban, tartomány-ellenőrzéssel
+    #theta1 := #t1;
+    #theta2 := (#phi + #beta) * #RAD2DEG;
+    #theta3 := (#beta - #phi) * #RAD2DEG;
+    IF (#theta2 < #THETA2_MIN) OR (#theta2 > #THETA2_MAX)
+       OR (#theta3 < #THETA3_MIN) OR (#theta3 > #THETA3_MAX) THEN
+        #theta1 := 0.0;
+        #theta2 := 0.0;
+        #theta3 := 0.0;
+        RETURN;                 // a csukló nem érheti el ezt a szöget
+    END_IF;
+    #FC_InverzKinematika := TRUE;
+END_FUNCTION
